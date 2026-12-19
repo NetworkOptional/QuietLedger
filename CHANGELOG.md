@@ -4,6 +4,15 @@ QuietLedger follows semantic versioning. Versions below 1.0.0 are pre-release bu
 
 ## Unreleased
 
+## 1.2.2
+
+Maintenance update.
+
+- rand is 0.10.5 with unbiased random values for authentication secrets, vault keys and recovery codes
+- windows-rs is 0.101.0 for QuietLedger's Windows security-key code
+- The Windows build uses taiki-e/install-action 2.91.3
+- The supported Rust version is correctly declared as 1.92, which Tauri 2.13 already required
+
 ## 1.2.1
 
 Security maintenance update.

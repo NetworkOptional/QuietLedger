@@ -6,24 +6,24 @@ Website: [networkoptional.com/quietledger](https://networkoptional.com/quietledg
 
 ## Status
 
-Version 1.2.1. Tested on Kubuntu 26.04 and Windows 11, and checked to install and start on Debian 13 and Ubuntu 24.04.
+Version 1.2.2. Tested on Kubuntu 26.04 and Windows 11, and checked to install and start on Debian 13 and Ubuntu 24.04.
 
 QuietLedger is provided as is, without warranty, under the GPL. Keep your own backups.
 
 ## Install
 
-Download the files from the [1.2.1 release](https://github.com/NetworkOptional/QuietLedger/releases/tag/v1.2.1). `quietledger_1.2.1_SHA256SUMS.txt` lists the SHA-256 of every file. If a file does not match, do not install it. Close QuietLedger before you install a new version.
+Download the files from the [1.2.2 release](https://github.com/NetworkOptional/QuietLedger/releases/tag/v1.2.2). `quietledger_1.2.2_SHA256SUMS.txt` lists the SHA-256 of every file. If a file does not match, do not install it. Close QuietLedger before you install a new version.
 
 ### Debian and Ubuntu
 
-Download `quietledger_1.2.1_amd64.deb` and `quietledger_1.2.1_SHA256SUMS.txt`, then check and install it:
+Download `quietledger_1.2.2_amd64.deb` and `quietledger_1.2.2_SHA256SUMS.txt`, then check and install it:
 
 ```sh
-sha256sum -c quietledger_1.2.1_SHA256SUMS.txt --ignore-missing
-sudo apt install ./quietledger_1.2.1_amd64.deb
+sha256sum -c quietledger_1.2.2_SHA256SUMS.txt --ignore-missing
+sudo apt install ./quietledger_1.2.2_amd64.deb
 ```
 
-`sha256sum -c` must print `quietledger_1.2.1_amd64.deb: OK`.
+`sha256sum -c` must print `quietledger_1.2.2_amd64.deb: OK`.
 
 On COSMIC, opening the newer `.deb` in COSMIC Store currently shows only an uninstall button because of an [upstream COSMIC Store bug](https://github.com/pop-os/cosmic-store/issues/494). Do not uninstall first. Use the `sudo apt install` command above, which upgrades in place. The package has no install or removal scripts, and apt does not touch QuietLedger's user data.
 
@@ -31,13 +31,13 @@ Your ledger lives in `~/.local/share/com.networkoptional.quietledger`. Removing 
 
 ### Windows 11
 
-Download `QuietLedger_1.2.1_x64-setup.exe` and `quietledger_1.2.1_SHA256SUMS.txt`. In PowerShell, print the file's hash and compare it with the line for that file in `quietledger_1.2.1_SHA256SUMS.txt`:
+Download `QuietLedger_1.2.2_x64-setup.exe` and `quietledger_1.2.2_SHA256SUMS.txt`. In PowerShell, print the file's hash and compare it with the line for that file in `quietledger_1.2.2_SHA256SUMS.txt`:
 
 ```powershell
-(Get-FileHash .\QuietLedger_1.2.1_x64-setup.exe).Hash.ToLower()
+(Get-FileHash .\QuietLedger_1.2.2_x64-setup.exe).Hash.ToLower()
 ```
 
-Then run the setup. It installs for your own user and needs no admin rights. The installers are not code signed yet, so Windows may show "Windows protected your PC". Choose More info, then Run anyway. `QuietLedger_1.2.1_x64_en-US.msi` installs for all users instead and needs admin rights.
+Then run the setup. It installs for your own user and needs no admin rights. The installers are not code signed yet, so Windows may show "Windows protected your PC". Choose More info, then Run anyway. `QuietLedger_1.2.2_x64_en-US.msi` installs for all users instead and needs admin rights.
 
 Your ledger lives in `%APPDATA%\com.networkoptional.quietledger`. Uninstalling leaves it in place. Version 1.1.6 and earlier kept it in `%APPDATA%\dev.quietwire.quietledger`. Version 1.2.0 and later copies it from there on first start and leaves the old folder as a backup. Once your ledger looks right in 1.2.0 or later, you can delete it, along with `%LOCALAPPDATA%\dev.quietwire.quietledger`, which only holds the window cache.
 
