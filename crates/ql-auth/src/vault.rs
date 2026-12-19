@@ -12,7 +12,7 @@ use std::io::Write;
 use std::path::Path;
 
 use aes_gcm::aead::{Aead, KeyInit, Payload};
-use aes_gcm::{Aes256Gcm, Nonce};
+use aes_gcm::Aes256Gcm;
 use argon2::{Algorithm, Argon2, Params, Version};
 use data_encoding::HEXLOWER;
 use hkdf::Hkdf;
@@ -287,7 +287,7 @@ fn seal_mac(database_key: &[u8; 32]) -> Hmac<Sha256> {
     let hk = Hkdf::<Sha256>::new(None, database_key);
     let mut key = Zeroizing::new([0u8; 32]);
     hk.expand(SEAL_HKDF_INFO, key.as_mut()).expect("32 bytes is a valid length");
-    <Hmac<Sha256> as Mac>::new_from_slice(key.as_ref()).expect("any key length")
+    <Hmac<Sha256> as KeyInit>::new_from_slice(key.as_ref()).expect("any key length")
 }
 
 fn key_from(plain: &[u8]) -> Result<Key, VaultError> {
@@ -303,7 +303,7 @@ fn seal(key: &[u8; 32], plain: &[u8], aad: &[u8]) -> String {
     let nonce = random::<12>();
     let body = Aes256Gcm::new_from_slice(key)
         .expect("32 byte key")
-        .encrypt(Nonce::from_slice(&nonce), Payload { msg: plain, aad })
+        .encrypt((&nonce[..]).try_into().expect("12 byte nonce"), Payload { msg: plain, aad })
         .expect("encryption does not fail");
     let mut out = nonce.to_vec();
     out.extend_from_slice(&body);
@@ -318,7 +318,7 @@ fn open(key: &[u8; 32], sealed: &str, aad: &[u8]) -> Option<Zeroizing<Vec<u8>>> 
     let (nonce, body) = bytes.split_at(12);
     Aes256Gcm::new_from_slice(key)
         .expect("32 byte key")
-        .decrypt(Nonce::from_slice(nonce), Payload { msg: body, aad })
+        .decrypt(nonce.try_into().expect("12 byte nonce"), Payload { msg: body, aad })
         .ok()
         .map(Zeroizing::new)
 }

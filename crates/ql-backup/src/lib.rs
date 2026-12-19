@@ -27,7 +27,7 @@
 use std::io::{Read, Write};
 
 use aes_gcm::aead::{Aead, KeyInit, Payload};
-use aes_gcm::{Aes256Gcm, Nonce};
+use aes_gcm::Aes256Gcm;
 use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;
@@ -194,7 +194,7 @@ fn write_passphrase_with(json: &[u8], passphrase: &str, iterations: u32) -> Resu
     let key = derive_key(passphrase, &salt, iterations);
     let cipher = Aes256Gcm::new_from_slice(key.as_ref()).expect("32 byte key");
     let body = cipher
-        .encrypt(Nonce::from_slice(&nonce), Payload { msg: &gzip(json)?, aad: &header })
+        .encrypt((&nonce[..]).try_into().expect("12 byte nonce"), Payload { msg: &gzip(json)?, aad: &header })
         .map_err(|_| BackupError::BadContents("encryption failed".into()))?;
     header.extend_from_slice(&body);
     Ok(header)
@@ -222,7 +222,7 @@ pub fn read_passphrase(bytes: &[u8], passphrase: &str) -> Result<Vec<u8>, Backup
     let key = derive_key(passphrase, salt, iterations);
     let cipher = Aes256Gcm::new_from_slice(key.as_ref()).expect("32 byte key");
     let compressed = cipher
-        .decrypt(Nonce::from_slice(nonce), Payload { msg: body, aad: header })
+        .decrypt(nonce.try_into().expect("12 byte nonce"), Payload { msg: body, aad: header })
         .map_err(|_| BackupError::WrongPassphrase)?;
     gunzip(&compressed)
 }
@@ -243,7 +243,7 @@ pub fn seal(json: &[u8], public: &PublicKey) -> Result<Vec<u8>, BackupError> {
     header.extend_from_slice(&nonce);
     let cipher = Aes256Gcm::new_from_slice(content_key.as_ref()).expect("32 byte key");
     let body = cipher
-        .encrypt(Nonce::from_slice(&nonce), Payload { msg: &gzip(json)?, aad: &header })
+        .encrypt((&nonce[..]).try_into().expect("12 byte nonce"), Payload { msg: &gzip(json)?, aad: &header })
         .map_err(|_| BackupError::BadContents("encryption failed".into()))?;
     header.extend_from_slice(&body);
     Ok(header)
@@ -283,7 +283,7 @@ pub fn read_sealed(bytes: &[u8], key: &ServerKey) -> Result<Vec<u8>, BackupError
     }
     let cipher = Aes256Gcm::new_from_slice(&content_key).expect("32 byte key");
     let compressed = cipher
-        .decrypt(Nonce::from_slice(&header[16 + wrapped_len..]), Payload { msg: body, aad: header })
+        .decrypt((&header[16 + wrapped_len..]).try_into().expect("12 byte nonce"), Payload { msg: body, aad: header })
         .map_err(|_| BackupError::SealBroken)?;
     gunzip(&compressed)
 }

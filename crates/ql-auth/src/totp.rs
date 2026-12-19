@@ -2,7 +2,7 @@
 //! six digits, thirty second steps and one step of clock drift either way.
 
 use data_encoding::BASE32_NOPAD;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use rand::RngCore;
 use sha1::Sha1;
 use subtle::ConstantTimeEq;
