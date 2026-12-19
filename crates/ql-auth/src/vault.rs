@@ -17,7 +17,8 @@ use argon2::{Algorithm, Argon2, Params, Version};
 use data_encoding::HEXLOWER;
 use hkdf::Hkdf;
 use hmac::{Hmac, Mac};
-use rand::Rng;
+use rand::rand_core::UnwrapErr;
+use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 use zeroize::Zeroizing;
@@ -216,7 +217,7 @@ impl Unlocked {
 }
 
 fn random<const N: usize>() -> [u8; N] {
-    rand::rngs::OsRng.gen()
+    UnwrapErr(rand::rngs::SysRng).random()
 }
 
 fn check_length(passphrase: &str) -> Result<(), VaultError> {

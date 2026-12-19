@@ -32,7 +32,8 @@ use flate2::read::GzDecoder;
 use flate2::write::GzEncoder;
 use flate2::Compression;
 use ql_core::payload::BackupFile;
-use rand::Rng;
+use rand::rand_core::UnwrapErr;
+use rand::RngExt;
 use rsa::pkcs1::DecodeRsaPrivateKey;
 use rsa::pkcs8::{DecodePrivateKey, DecodePublicKey, EncodePublicKey};
 use rsa::sha2::Sha256 as OaepSha256;
@@ -171,7 +172,7 @@ fn gunzip(compressed: &[u8]) -> Result<Vec<u8>, BackupError> {
 }
 
 fn random<const N: usize>() -> [u8; N] {
-    rand::rngs::OsRng.gen()
+    UnwrapErr(rand::rngs::SysRng).random()
 }
 
 /// Encrypts JSON with a passphrase, in the phone's format 1.

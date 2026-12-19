@@ -3,7 +3,8 @@
 
 use data_encoding::BASE32_NOPAD;
 use hmac::{Hmac, KeyInit, Mac};
-use rand::Rng;
+use rand::rand_core::UnwrapErr;
+use rand::RngExt;
 use sha1::Sha1;
 use subtle::ConstantTimeEq;
 
@@ -14,7 +15,7 @@ pub const SECRET_BYTES: usize = 20;
 pub const ISSUER: &str = "QuietLedger";
 
 pub fn generate_secret() -> Vec<u8> {
-    rand::rngs::OsRng.gen::<[u8; SECRET_BYTES]>().to_vec()
+    UnwrapErr(rand::rngs::SysRng).random::<[u8; SECRET_BYTES]>().to_vec()
 }
 
 pub fn code_at_step(secret: &[u8], step: i64) -> String {

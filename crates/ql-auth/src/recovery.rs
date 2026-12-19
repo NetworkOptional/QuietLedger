@@ -4,7 +4,8 @@
 //! key added, each code also wraps the vault's recovery key, so a code stands
 //! in for the passphrase or for the key, never for both.
 
-use rand::Rng;
+use rand::rand_core::UnwrapErr;
+use rand::RngExt;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use subtle::ConstantTimeEq;
@@ -37,13 +38,13 @@ fn hash(salt: &str, code: &str) -> String {
 
 /// New codes to show the user once, and what to store.
 pub fn generate() -> (Vec<String>, Vec<StoredCode>) {
-    let mut rng = rand::rngs::OsRng;
+    let mut rng = UnwrapErr(rand::rngs::SysRng);
     let mut shown = Vec::new();
     let mut stored = Vec::new();
     for _ in 0..COUNT {
-        let raw: String = (0..LENGTH).map(|_| ALPHABET[rng.gen_range(0..ALPHABET.len())] as char).collect();
+        let raw: String = (0..LENGTH).map(|_| ALPHABET[rng.random_range(0..ALPHABET.len())] as char).collect();
         let code = raw.as_bytes().chunks(4).map(|c| std::str::from_utf8(c).expect("ascii")).collect::<Vec<_>>().join("-");
-        let salt_bytes: [u8; 16] = rng.gen();
+        let salt_bytes: [u8; 16] = rng.random();
         let salt = data_encoding::HEXLOWER.encode(&salt_bytes);
         stored.push(StoredCode { hash: hash(&salt, &code), salt, wrap: None });
         shown.push(code);

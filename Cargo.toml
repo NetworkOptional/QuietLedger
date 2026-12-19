@@ -6,7 +6,7 @@ default-members = ["crates/ql-core", "crates/ql-backup", "crates/ql-store", "cra
 [workspace.package]
 version = "1.2.1"
 edition = "2021"
-rust-version = "1.82"
+rust-version = "1.92"
 authors = ["Dennis Ayotte <dennis@networkoptional.com>"]
 license = "GPL-3.0-or-later"
 publish = false

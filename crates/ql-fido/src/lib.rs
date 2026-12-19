@@ -11,7 +11,8 @@
 //! the key's PIN. A key added must give a different output without the PIN,
 //! or its PIN would not protect the secret.
 
-use rand::RngCore;
+use rand::rand_core::UnwrapErr;
+use rand::Rng;
 use zeroize::Zeroizing;
 
 /// The relying party id every security key added since 1.2.0 is made for.
@@ -75,7 +76,7 @@ pub struct Output {
 
 pub(crate) fn random<const N: usize>() -> [u8; N] {
     let mut b = [0u8; N];
-    rand::rngs::OsRng.fill_bytes(&mut b);
+    UnwrapErr(rand::rngs::SysRng).fill_bytes(&mut b);
     b
 }
 
