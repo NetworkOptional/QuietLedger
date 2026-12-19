@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.networkoptional.quietledger</id>
+  <name>QuietLedger</name>
+  <summary>Private personal finance ledger</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <developer id="com.networkoptional">
+    <name>Dennis Ayotte</name>
+  </developer>
+  <developer_name>Dennis Ayotte</developer_name>
+  <update_contact>dennis@networkoptional.com</update_contact>
+  <description>
+    <p>QuietLedger keeps your debts, bills, savings, investments and precious metals in one encrypted ledger on your own computer. It runs locally with no external server and opens no network port.</p>
+    <ul>
+      <li>Debt payoff plan, with or without rolling cleared payments forward</li>
+      <li>Recurring expenses, savings and an emergency fund view</li>
+      <li>Fidelity positions import and precious metals at your spot prices</li>
+      <li>Encrypted database with an optional security key or authenticator app</li>
+      <li>Opens backups from the QuietLedger Android app, which is still in development with no release date yet.</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">quietledger.desktop</launchable>
+  <replaces>
+    <id>dev.quietwire.quietledger</id>
+    <id>com.thecaptaindumbass.quietledger</id>
+  </replaces>
+  <url type="homepage">https://networkoptional.com/quietledger/</url>
+  <url type="vcs-browser">https://github.com/NetworkOptional/QuietLedger</url>
+  <categories>
+    <category>Office</category>
+    <category>Finance</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.2.0" date="2026-12-19"/>
+    <release version="1.1.6" date="2026-12-03"/>
+    <release version="1.1.5" date="2026-11-30"/>
+    <release version="1.1.4" date="2026-11-30"/>
+    <release version="1.1.3" date="2026-11-30"/>
+    <release version="1.1.2" date="2026-11-29"/>
+    <release version="1.1.1" date="2026-11-29"/>
+    <release version="1.1.0" date="2026-11-29"/>
+    <release version="1.0.0" date="2026-11-29"/>
+    <release version="0.2.2" date="2026-11-29"/>
+    <release version="0.2.1" date="2026-11-29"/>
+    <release version="0.2.0" date="2026-11-28"/>
+    <release version="0.1.0" date="2026-11-28"/>
+  </releases>
+</component>

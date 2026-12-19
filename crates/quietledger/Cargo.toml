@@ -1,0 +1,38 @@
+[package]
+name = "quietledger"
+description = "Private personal finance ledger"
+version.workspace = true
+license.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+# Test builds only: unlock with the passphrase in a private file. Never in a release.
+dev-unlock = []
+
+[build-dependencies]
+tauri-build = { version = "2.6", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = { version = "2", default-features = false, features = ["xdg-portal"] }
+tauri-plugin-clipboard-manager = "2"
+tauri-plugin-opener = "2"
+ql-core = { path = "../ql-core" }
+ql-backup = { path = "../ql-backup" }
+ql-store = { path = "../ql-store" }
+ql-auth = { path = "../ql-auth" }
+ql-fido = { path = "../ql-fido" }
+ql-import = { path = "../ql-import" }
+ql-quotes = { path = "../ql-quotes" }
+jiff = "1.1"
+serde = { version = "1", features = ["derive"] }
+zeroize = "1"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+[dev-dependencies]
+serde_json = "1"
+tempfile = "3"
