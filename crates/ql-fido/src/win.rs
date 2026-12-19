@@ -4,8 +4,8 @@
 
 use crate::{random, Enrolled, FidoError, Output, RP_ID};
 use std::ptr::null_mut;
-use windows::core::{HSTRING, PCWSTR};
-use windows::Win32::Foundation::{BOOL, HWND};
+use windows::core::{BOOL, HSTRING, PCWSTR};
+use windows::Win32::Foundation::HWND;
 use windows::Win32::Networking::WindowsWebServices::*;
 use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
 use zeroize::Zeroizing;

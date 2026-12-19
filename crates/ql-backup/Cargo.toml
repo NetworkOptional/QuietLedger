@@ -10,13 +10,13 @@ publish.workspace = true
 
 [dependencies]
 ql-core = { path = "../ql-core" }
-aes-gcm = "0.10"
+aes-gcm = "0.11"
 flate2 = "1"
-pbkdf2 = { version = "0.12", default-features = false, features = ["hmac"] }
+pbkdf2 = { version = "0.13", default-features = false, features = ["hmac"] }
 rand = { version = "0.8", features = ["min_const_gen"] }
 rsa = { version = "0.10", features = ["encoding", "getrandom"] }
 serde_json = "1"
-sha2 = "0.10"
+sha2 = "0.11"
 thiserror = "2"
 zeroize = "1"
 

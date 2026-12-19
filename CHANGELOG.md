@@ -4,6 +4,16 @@ QuietLedger follows semantic versioning. Versions below 1.0.0 are pre-release bu
 
 ## Unreleased
 
+## 1.2.1
+
+Security maintenance update.
+
+- aes-gcm, argon2, hkdf, hmac, sha1, sha2 and pbkdf2 are updated to current major versions. Vault and backup formats do not change
+- rusqlite is 0.44. Its bundled desktop SQLCipher build is 4.21.0
+- windows-rs is 0.62.2, with the Windows security-key code adjusted for its current API
+- qrcode, ureq, Tauri and smaller dependencies are updated
+- cargo audit has no vulnerabilities. chrono is no longer in the dependency tree. paste, zbus_names, zvariant and zvariant_derive still have no fixed upgrade
+
 ## 1.2.0
 
 The app ID is now `com.networkoptional.quietledger`.

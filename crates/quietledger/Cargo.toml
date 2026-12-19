@@ -31,7 +31,7 @@ ql-quotes = { path = "../ql-quotes" }
 jiff = "1.1"
 serde = { version = "1", features = ["derive"] }
 zeroize = "1"
-qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 
 [dev-dependencies]
 serde_json = "1"
