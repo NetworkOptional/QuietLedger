@@ -1,0 +1,7 @@
+name: QuietLedger CodeQL configuration
+
+# These integration tests contain deliberate public RFC and compatibility
+# vectors, not shipped application keys.
+paths-ignore:
+  - crates/ql-auth/tests/old_vaults.rs
+  - crates/ql-auth/tests/totp.rs
