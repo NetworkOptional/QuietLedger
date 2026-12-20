@@ -165,3 +165,5 @@ QuietLedger is designed and maintained by Dennis Ayotte. He decides what it does
 ## License
 
 GPL-3.0-or-later. Copyright (C) 2026 Dennis Ayotte.
+
+Network Optional™ is a trademark of Dennis Ayotte. U.S. Trademark Application Serial No. 50280315 is pending.
