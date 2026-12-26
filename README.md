@@ -6,7 +6,9 @@ Website: [networkoptional.com/quietledger](https://networkoptional.com/quietledg
 
 ## Status
 
-Version 1.2.2. Tested on Kubuntu 26.04 and Windows 11, and checked to install and start on Debian 13 and Ubuntu 24.04.
+**Beta.** QuietLedger is not feature complete and is still in testing. Versions 1.2.0 through 1.2.2 were published under a versioning oversight: they are beta quality but were numbered as final releases. They remain available, marked as prereleases. Future releases use 0.x version numbers until the app is feature complete, then release candidates, then 1.0.0.
+
+Version 1.2.2 (beta). Tested on Kubuntu 26.04 and Windows 11, and checked to install and start on Debian 13 and Ubuntu 24.04.
 
 QuietLedger is provided as is, without warranty, under the GPL. Keep your own backups.
 
