@@ -4,6 +4,14 @@ QuietLedger follows semantic versioning. Versions below 1.0.0 are pre-release bu
 
 ## Unreleased
 
+## 0.3.0
+
+The first release under the corrected versioning. Versions 1.0.0 through 1.2.2 were beta quality but numbered as final; the 0.x line resumes where it stopped.
+
+- Optional update check. QuietLedger can tell you when a newer release exists. It asks GitHub for the public release listing and nothing more: it never downloads, never installs and sends nothing about you. Off until you turn it on in Settings
+- thiserror is 2.0.24
+- The Windows build uses taiki-e/install-action 2.91.7
+
 ## 1.2.2
 
 Maintenance update.

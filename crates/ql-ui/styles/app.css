@@ -94,6 +94,7 @@ nav { display: flex; flex-direction: column; gap: 2px; }
 .theme-switcher button.active { background: var(--accent); color: var(--accent-text); }
 
 .version { color: var(--muted); font-size: 12px; padding: 0 4px; }
+.update-badge { margin-top: 6px; width: 100%; }
 
 .content { flex: 1; overflow: auto; padding: 24px 32px; }
 .content h1 { margin: 0 0 16px; font-size: 22px; }

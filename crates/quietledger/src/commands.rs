@@ -1775,3 +1775,70 @@ mod tests {
         assert!(text.ends_with("\nABCD-EFGH\nJKLM-NPQR\n"));
     }
 }
+
+
+fn update_state(state: &State<'_, AppState>) -> crate::updates::UpdateState {
+    crate::updates::state_from(&crate::updates::load(&state.dir))
+}
+
+/// Reads the stored update check state without contacting anything.
+#[tauri::command]
+pub fn get_update_state(state: State<'_, AppState>) -> crate::updates::UpdateState {
+    update_state(&state)
+}
+
+#[tauri::command]
+pub fn get_update_consent(state: State<'_, AppState>) -> Option<bool> {
+    crate::updates::load(&state.dir).consent
+}
+
+/// Records the user's decision about update check network traffic. Revoking also turns
+/// off automatic checks, because off means off: no traffic at all from then on.
+#[tauri::command]
+pub fn set_update_consent(state: State<'_, AppState>, approved: bool) -> Result<(), String> {
+    let mut f = crate::updates::load(&state.dir);
+    f.consent = Some(approved);
+    if !approved {
+        f.interval_minutes = 0;
+    }
+    crate::updates::save(&state.dir, &f)
+}
+
+/// Runs the update check now. Alongside the price refreshes this is the only network
+/// traffic QuietLedger ever initiates for itself and it only ever runs because the
+/// user asked or enabled the timer.
+#[tauri::command]
+pub async fn check_updates_now(state: State<'_, AppState>) -> Result<crate::updates::UpdateState, String> {
+    if crate::updates::load(&state.dir).consent != Some(true) {
+        return Err("Update checks need your network approval first. QuietLedger never contacts anything without it.".into());
+    }
+    let result = tauri::async_runtime::spawn_blocking(crate::updates::check_now)
+        .await
+        .map_err(|e| e.to_string())?;
+    crate::updates::record(&state.dir, result);
+    Ok(update_state(&state))
+}
+
+#[tauri::command]
+pub fn get_update_check_interval(state: State<'_, AppState>) -> u32 {
+    let v = crate::updates::load(&state.dir).interval_minutes;
+    if crate::updates::INTERVALS.contains(&v) {
+        v
+    } else {
+        0
+    }
+}
+
+/// Sets the automatic check interval. Anything above off needs network approval first.
+#[tauri::command]
+pub fn set_update_check_interval(state: State<'_, AppState>, minutes: u32) -> Result<(), String> {
+    if !crate::updates::INTERVALS.contains(&minutes) {
+        return Err("Unknown automatic check interval".into());
+    }
+    let mut f = crate::updates::load(&state.dir);
+    if minutes > 0 && f.consent != Some(true) {
+        return Err("Automatic checks need your network approval first. Approve update checks, then pick an interval.".into());
+    }
+    f.interval_minutes = minutes;
+    crate::updates::save(&state.dir, &f)
+}

@@ -30,6 +30,10 @@ ql-import = { path = "../ql-import" }
 ql-quotes = { path = "../ql-quotes" }
 jiff = "1.1"
 serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+semver = "1"
+tokio = { version = "1", features = ["time"] }
+ureq = { version = "3", default-features = false, features = ["rustls"] }
 zeroize = "1"
 qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 

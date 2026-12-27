@@ -136,6 +136,7 @@ fn App() -> impl IntoView {
     provide_context(ctx);
     let loaded = RwSignal::new(false);
     let info = RwSignal::new(AppInfo::default());
+    let update_state = RwSignal::new(None::<api::UpdateState>);
     spawn_local(async move {
         if let Ok(a) = api::auth_status().await {
             ctx.auth.set(a);
@@ -149,6 +150,9 @@ fn App() -> impl IntoView {
         }
         if let Ok(i) = api::app_info().await {
             info.set(i);
+        }
+        if let Ok(u) = api::get_update_state().await {
+            update_state.set(Some(u));
         }
         loaded.set(true);
     });
@@ -201,6 +205,12 @@ fn App() -> impl IntoView {
                             </button>
                             <ThemeSwitcher theme=theme />
                             <div class="version">{move || format!("Version {}", info.get().version)}</div>
+                            {move || update_state.get().and_then(|u| if u.newer { u.latest } else { None }).map(|latest| view! {
+                                <button class="btn small update-badge" title="A newer release exists. Open Settings, App updates for details."
+                                    on:click=move |_| panel.set(Panel::Settings)>
+                                    {format!("Update {latest} available")}
+                                </button>
+                            })}
                         </div>
                     </aside>
                     <main class="content">

@@ -54,9 +54,24 @@ pub fn Settings() -> impl IntoView {
             to_keep.set(Some(list));
         }
     };
+    let update_state = RwSignal::new(None::<api::UpdateState>);
+    let update_consent = RwSignal::new(None::<Option<bool>>);
+    let update_interval = RwSignal::new(0u32);
+    let update_checking = RwSignal::new(false);
     spawn_local(async move {
         if let Ok(list) = api::security_keys().await {
             keys.set(list);
+        }
+    });
+    spawn_local(async move {
+        if let Ok(u) = api::get_update_state().await {
+            update_state.set(Some(u));
+        }
+        if let Ok(c) = api::get_update_consent().await {
+            update_consent.set(Some(c));
+        }
+        if let Ok(i) = api::get_update_check_interval().await {
+            update_interval.set(i);
         }
     });
     let add_key = move |_| {
@@ -253,6 +268,76 @@ pub fn Settings() -> impl IntoView {
                 <button class="btn" disabled=move || ctx.busy.get().is_some()
                     on:click=move |_| { let allow = online() != Some(true); ctx.run("Saving", api::set_online_prices(allow), |_| ()) }>
                     {move || if online() == Some(true) { "Turn off" } else { "Turn on" }}</button>
+            </div>
+            <div class="card">
+                <h2>"App updates"</h2>
+                <p class="muted">{move || match update_consent.get().flatten() {
+                    Some(true) => "On. QuietLedger can tell you when a newer release exists.",
+                    Some(false) => "Off. QuietLedger makes no update check traffic at all.",
+                    None => "Not set yet. Nothing is contacted until you turn this on.",
+                }}</p>
+                <p class="muted small">"The check asks GitHub for the public release listing and nothing more: it never downloads, never installs and sends nothing about you. Downloading, verifying the checksums and installing stay manual and deliberate, because an update channel that fetches code on its own is exactly how supply chain attacks succeed."</p>
+                <div class="toolbar">
+                    <button class="btn" disabled=move || ctx.busy.get().is_some()
+                        on:click=move |_| {
+                            let allow = update_consent.get().flatten() != Some(true);
+                            spawn_local(async move {
+                                match api::set_update_consent(allow).await {
+                                    Ok(()) => {
+                                        update_consent.set(Some(Some(allow)));
+                                        if !allow {
+                                            update_interval.set(0);
+                                        }
+                                    }
+                                    Err(e) => ctx.error.set(Some(e)),
+                                }
+                            });
+                        }>
+                        {move || if update_consent.get().flatten() == Some(true) { "Turn off" } else { "Turn on" }}</button>
+                </div>
+                <Show when=move || update_consent.get().flatten() == Some(true)>
+                    <label class="muted small">
+                        "Automatic checks "
+                        <select class="input" prop:value=move || update_interval.get().to_string() on:change=move |ev| {
+                            let v = event_target_value(&ev).parse::<u32>().unwrap_or(0);
+                            spawn_local(async move {
+                                match api::set_update_check_interval(v).await {
+                                    Ok(()) => update_interval.set(v),
+                                    Err(e) => ctx.error.set(Some(e)),
+                                }
+                            });
+                        }>
+                            <option value="0">"Off, manual only"</option>
+                            <option value="1440">"Once a day"</option>
+                            <option value="10080">"Once a week"</option>
+                        </select>
+                    </label>
+                    <div class="toolbar">
+                        <button class="btn" disabled=move || update_checking.get() || ctx.busy.get().is_some()
+                            title="Ask GitHub whether a newer release exists"
+                            on:click=move |_| {
+                                update_checking.set(true);
+                                spawn_local(async move {
+                                    match api::check_updates_now().await {
+                                        Ok(u) => update_state.set(Some(u)),
+                                        Err(e) => ctx.error.set(Some(e)),
+                                    }
+                                    update_checking.set(false);
+                                });
+                            }>
+                            {move || if update_checking.get() { "Checking" } else { "Check now" }}</button>
+                    </div>
+                    {move || update_state.get().map(|u| view! {
+                        <p class="muted small">
+                            {match (u.newer, u.latest.clone(), u.url.clone(), u.error.clone()) {
+                                (true, Some(latest), Some(url), _) => format!("Version {latest} is available. Get it from the releases page and verify it the usual way: {url}"),
+                                (_, _, _, Some(e)) => format!("The last check did not complete: {e}"),
+                                (_, Some(latest), _, _) if u.checked_at > 0 => format!("You run the current release, {latest}."),
+                                _ => "Not checked yet.".to_string(),
+                            }}
+                        </p>
+                    })}
+                </Show>
             </div>
             <div class="card">
                 <h2>"About"</h2>

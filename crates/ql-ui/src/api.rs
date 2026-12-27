@@ -228,3 +228,24 @@ pub async fn refresh_holding_prices() -> Result<PriceReport, String> { invoke("r
 
 pub async fn copy_recovery_codes(codes: Vec<String>) -> Result<(), String> { invoke("copy_recovery_codes", json!({ "codes": codes })).await }
 pub async fn save_recovery_codes(codes: Vec<String>) -> Result<Option<String>, String> { invoke("save_recovery_codes", json!({ "codes": codes })).await }
+
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct UpdateState {
+    pub current: String,
+    pub latest: Option<String>,
+    pub url: Option<String>,
+    pub checked_at: i64,
+    pub newer: bool,
+    pub error: Option<String>,
+}
+
+pub async fn get_update_state() -> Result<UpdateState, String> { invoke("get_update_state", NoArgs {}).await }
+pub async fn check_updates_now() -> Result<UpdateState, String> { invoke("check_updates_now", NoArgs {}).await }
+pub async fn get_update_consent() -> Result<Option<bool>, String> { invoke("get_update_consent", NoArgs {}).await }
+pub async fn set_update_consent(approved: bool) -> Result<(), String> {
+    invoke("set_update_consent", json!({ "approved": approved })).await
+}
+pub async fn get_update_check_interval() -> Result<u32, String> { invoke("get_update_check_interval", NoArgs {}).await }
+pub async fn set_update_check_interval(minutes: u32) -> Result<(), String> {
+    invoke("set_update_check_interval", json!({ "minutes": minutes })).await
+}

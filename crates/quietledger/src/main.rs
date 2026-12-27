@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod updates;
 
 use std::sync::Mutex;
 
@@ -45,6 +46,7 @@ fn main() {
                 use std::os::unix::fs::PermissionsExt;
                 std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700))?;
             }
+            updates::start_timer(dir.clone());
             app.manage(AppState { dir, session: Mutex::new(Session::Locked), pending: Mutex::new(None), picked: Mutex::default(), attempts: Mutex::default(), rotation: Mutex::default(), keys_dropped: Mutex::default() });
             Ok(())
         })
@@ -96,6 +98,12 @@ fn main() {
             commands::set_online_prices,
             commands::refresh_metal_prices,
             commands::refresh_holding_prices,
+            commands::get_update_state,
+            commands::get_update_consent,
+            commands::set_update_consent,
+            commands::check_updates_now,
+            commands::get_update_check_interval,
+            commands::set_update_check_interval,
         ])
         .run(tauri::generate_context!())
         .expect("failed to start QuietLedger");
