@@ -5,6 +5,14 @@ all-features = true
 
 [advisories]
 yanked = "deny"
+ignore = [
+    # RUSTSEC-2026-0724 (zbus): a local D-Bus peer can cut the app off the bus,
+    # a denial of service against keyring and single-instance signalling only.
+    # No data exposure and no remote vector. The fix needs zbus 6 but
+    # tauri-plugin-opener 2.7.3 and tauri-plugin-single-instance 2.5.5 pin ^5.9,
+    # so the upgrade is blocked on Tauri. Revisit when the plugins move to zbus 6.
+    { id = "RUSTSEC-2026-0724" },
+]
 
 [licenses]
 confidence-threshold = 0.9
