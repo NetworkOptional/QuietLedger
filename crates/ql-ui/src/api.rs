@@ -46,6 +46,33 @@ pub struct MetalView {
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct DueItemView {
+    pub name: String,
+    pub date: String,
+    pub amount_minor: i64,
+    pub needed: bool,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct PayPeriodView {
+    pub pay_date: String,
+    pub income_minor: i64,
+    pub due: Vec<DueItemView>,
+    pub due_minor: i64,
+    pub net_minor: i64,
+    pub running_minor: i64,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct BudgetView {
+    pub monthly_income_minor: i64,
+    pub monthly_need_minor: i64,
+    pub monthly_surplus_minor: i64,
+    pub needs_covered: bool,
+    pub periods: Vec<PayPeriodView>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
 pub struct TotalsView {
     pub total_owed: i64,
     pub monthly_debt_payments: i64,
@@ -71,6 +98,8 @@ pub struct Snapshot {
     pub months_saved: Option<i32>,
     #[serde(default)]
     pub online_prices: Option<bool>,
+    #[serde(default)]
+    pub budget: BudgetView,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Deserialize)]
@@ -86,6 +115,8 @@ pub struct BackupPreview {
     pub from_phone: bool,
     pub debts: usize,
     pub expenses: usize,
+    #[serde(default)]
+    pub incomes: usize,
     pub savings: usize,
     pub metal_lots: usize,
     pub holdings: usize,
@@ -174,6 +205,10 @@ pub async fn save_expense(expense: RecurringExpense) -> Result<i64, String> {
     invoke("save_expense", json!({ "expense": expense })).await
 }
 pub async fn delete_expense(id: i64) -> Result<(), String> { invoke("delete_expense", json!({ "id": id })).await }
+pub async fn save_income(income: Income) -> Result<i64, String> {
+    invoke("save_income", json!({ "income": income })).await
+}
+pub async fn delete_income(id: i64) -> Result<(), String> { invoke("delete_income", json!({ "id": id })).await }
 pub async fn save_savings(account: SavingsAccount) -> Result<i64, String> {
     invoke("save_savings", json!({ "account": account })).await
 }

@@ -983,6 +983,58 @@ pub struct Snapshot {
     interest_saved_minor: i64,
     months_saved: Option<i32>,
     online_prices: Option<bool>,
+    budget: BudgetView,
+}
+
+#[derive(Clone, serde::Serialize)]
+pub struct DueItemView {
+    name: String,
+    date: String,
+    amount_minor: i64,
+    needed: bool,
+}
+
+#[derive(Clone, serde::Serialize)]
+pub struct PayPeriodView {
+    pay_date: String,
+    income_minor: i64,
+    due: Vec<DueItemView>,
+    due_minor: i64,
+    net_minor: i64,
+    running_minor: i64,
+}
+
+#[derive(Clone, serde::Serialize)]
+pub struct BudgetView {
+    monthly_income_minor: i64,
+    monthly_need_minor: i64,
+    monthly_surplus_minor: i64,
+    needs_covered: bool,
+    periods: Vec<PayPeriodView>,
+}
+
+impl From<ql_core::budget::Budget> for BudgetView {
+    fn from(b: ql_core::budget::Budget) -> BudgetView {
+        BudgetView {
+            monthly_income_minor: b.monthly_income_minor,
+            monthly_need_minor: b.monthly_need_minor,
+            monthly_surplus_minor: b.monthly_surplus_minor,
+            needs_covered: b.needs_covered,
+            periods: b.periods.into_iter().map(|p| PayPeriodView {
+                pay_date: p.pay_date.to_string(),
+                income_minor: p.income_minor,
+                due: p.due.into_iter().map(|d| DueItemView {
+                    name: d.name,
+                    date: d.date.to_string(),
+                    amount_minor: d.amount_minor,
+                    needed: d.needed,
+                }).collect(),
+                due_minor: p.due_minor,
+                net_minor: p.net_minor,
+                running_minor: p.running_minor,
+            }).collect(),
+        }
+    }
 }
 
 #[tauri::command]
@@ -997,6 +1049,7 @@ pub fn snapshot(state: State<'_, AppState>, extra_monthly_minor: Option<i64>) ->
             interest_saved_minor: cmp.interest_saved().minor(),
             months_saved: cmp.months_saved(),
             online_prices: online_prices(store)?,
+            budget: ql_core::budget::compute(&ledger.incomes, &ledger.recurring_expenses, &ledger.debts, jiff::ZonedDateTime::now().date()).into(),
             ledger: BackupFile { payoff: None, ..ledger },
         })
     })
@@ -1038,6 +1091,29 @@ pub fn save_expense(state: State<'_, AppState>, expense: RecurringExpense) -> Cm
 #[tauri::command]
 pub fn delete_expense(state: State<'_, AppState>, id: i64) -> CmdResult<()> {
     with_store(&state, |s| s.delete::<RecurringExpense>(id).map_err(err))
+}
+
+#[tauri::command]
+pub fn save_income(state: State<'_, AppState>, income: Income) -> CmdResult<i64> {
+    require_name(&income.name)?;
+    if income.next_pay_date <= 0 {
+        return Err("The next payday is required.".into());
+    }
+    let mut i = income;
+    i.updated_at = now_millis();
+    with_store(&state, |s| {
+        if i.id == 0 {
+            i.created_at = i.updated_at;
+            s.insert(&i).map_err(err)
+        } else {
+            s.update(&i).map_err(err).map(|_| i.id)
+        }
+    })
+}
+
+#[tauri::command]
+pub fn delete_income(state: State<'_, AppState>, id: i64) -> CmdResult<()> {
+    with_store(&state, |s| s.delete::<Income>(id).map_err(err))
 }
 
 #[tauri::command]
@@ -1151,6 +1227,7 @@ pub struct BackupPreview {
     from_phone: bool,
     debts: usize,
     expenses: usize,
+    incomes: usize,
     savings: usize,
     metal_lots: usize,
     holdings: usize,
@@ -1192,6 +1269,7 @@ pub async fn open_backup(
         from_phone: file.is_from_phone(),
         debts: file.debts.len(),
         expenses: file.recurring_expenses.len(),
+        incomes: file.incomes.len(),
         savings: file.savings_accounts.len(),
         metal_lots: file.metal_lots.len(),
         holdings: file.holdings.len(),

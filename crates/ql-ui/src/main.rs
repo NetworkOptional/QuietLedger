@@ -1,5 +1,6 @@
 mod api;
 mod backup;
+mod budget;
 mod common;
 mod debts;
 mod emergency;
@@ -28,6 +29,7 @@ pub(crate) enum Panel {
     Debts,
     Payoff,
     Expenses,
+    Budget,
     Savings,
     Emergency,
     Investments,
@@ -38,11 +40,12 @@ pub(crate) enum Panel {
 }
 
 impl Panel {
-    const ALL: [Panel; 11] = [
+    const ALL: [Panel; 12] = [
         Panel::Overview,
         Panel::Debts,
         Panel::Payoff,
         Panel::Expenses,
+        Panel::Budget,
         Panel::Savings,
         Panel::Emergency,
         Panel::Investments,
@@ -58,6 +61,7 @@ impl Panel {
             Panel::Debts => "Debts",
             Panel::Payoff => "Payoff plan",
             Panel::Expenses => "Recurring expenses",
+            Panel::Budget => "Budget",
             Panel::Savings => "Savings",
             Panel::Emergency => "Emergency fund",
             Panel::Investments => "Investments",
@@ -220,6 +224,7 @@ fn App() -> impl IntoView {
                             Panel::Debts => view! { <debts::Debts /> }.into_any(),
                             Panel::Payoff => view! { <payoff::PayoffPanel /> }.into_any(),
                             Panel::Expenses => view! { <expenses::Expenses /> }.into_any(),
+                            Panel::Budget => view! { <budget::Budget /> }.into_any(),
                             Panel::Savings => view! { <savings::Savings /> }.into_any(),
                             Panel::Emergency => view! { <emergency::Emergency /> }.into_any(),
                             Panel::Investments => view! { <investments::Investments /> }.into_any(),

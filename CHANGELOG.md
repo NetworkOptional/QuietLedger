@@ -4,6 +4,15 @@ QuietLedger follows semantic versioning. Versions below 1.0.0 are pre-release bu
 
 ## Unreleased
 
+## 0.4.0
+
+The budget release.
+
+- New Budget screen. Add income with its amount, how often it is paid and the next payday, and QuietLedger lines up every bill due before each following paycheck. The verdict says plainly whether needs are covered, and what is safely left over can go to the payoff plan as the extra payment with one click
+- Income is part of backups: export, restore and the restore preview all carry it
+- The user guide documents the Budget screen and now describes the update check accurately
+- The demo backup has invented income entries, so the Budget screen works out of the box with demo data
+
 ## 0.3.0
 
 The first release under the corrected versioning. Versions 1.0.0 through 1.2.2 were beta quality but numbered as final; the 0.x line resumes where it stopped.

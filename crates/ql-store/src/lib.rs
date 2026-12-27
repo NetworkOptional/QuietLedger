@@ -16,7 +16,7 @@ use zeroize::Zeroizing;
 
 pub use records::Record;
 
-const MIGRATIONS: &[&str] = &[include_str!("migrations/0001_init.sql")];
+const MIGRATIONS: &[&str] = &[include_str!("migrations/0001_init.sql"), include_str!("migrations/0002_incomes.sql")];
 
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {
@@ -272,6 +272,7 @@ impl Store {
             exported_at: now,
             debts,
             recurring_expenses: self.list()?,
+            incomes: self.list()?,
             balance_changes: self.list()?,
             savings_accounts: self.list()?,
             metal_lots: self.list()?,
@@ -287,7 +288,7 @@ impl Store {
         let tx = self.conn.transaction()?;
         for table in [
             "debts", "recurring_expenses", "balance_changes", "savings_accounts", "metal_lots",
-            "metal_spot_prices", "holdings",
+            "metal_spot_prices", "holdings", "incomes",
         ] {
             tx.execute(&format!("DELETE FROM {table}"), [])?;
         }
@@ -297,6 +298,7 @@ impl Store {
         insert_all(&tx, &file.savings_accounts)?;
         insert_all(&tx, &file.metal_lots)?;
         insert_all(&tx, &file.holdings)?;
+        insert_all(&tx, &file.incomes)?;
         for p in &file.metal_spot_prices {
             tx.execute(
                 "INSERT OR REPLACE INTO metal_spot_prices (metal, price_per_oz_minor, entered_at) VALUES (?1, ?2, ?3)",
@@ -309,7 +311,7 @@ impl Store {
 
     pub fn is_empty(&self) -> Result<bool> {
         let n: i64 = self.conn.query_row(
-            "SELECT (SELECT count(*) FROM debts) + (SELECT count(*) FROM recurring_expenses)
+            "SELECT (SELECT count(*) FROM debts) + (SELECT count(*) FROM recurring_expenses) + (SELECT count(*) FROM incomes)
              + (SELECT count(*) FROM savings_accounts) + (SELECT count(*) FROM metal_lots)
              + (SELECT count(*) FROM holdings)",
             [],
@@ -439,7 +441,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("ledger.db");
         Store::open(&path, &KEY).unwrap().conn.execute_batch("PRAGMA user_version = 99").unwrap();
-        assert!(matches!(Store::open(&path, &KEY), Err(StoreError::TooNew { found: 99, known: 1 })));
+        assert!(matches!(Store::open(&path, &KEY), Err(StoreError::TooNew { found: 99, known: 2 })));
     }
 
     #[test]

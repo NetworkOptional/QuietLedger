@@ -72,6 +72,8 @@ fn main() {
             commands::delete_debt,
             commands::save_expense,
             commands::delete_expense,
+            commands::save_income,
+            commands::delete_income,
             commands::save_savings,
             commands::delete_savings,
             commands::save_metal_lot,

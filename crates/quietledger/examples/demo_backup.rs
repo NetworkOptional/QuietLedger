@@ -40,6 +40,27 @@ fn expense(name: &str, category: &str, amount: i64, frequency: &str, due: Option
     }
 }
 
+fn income(name: &str, amount: i64, frequency: &str, next: i64) -> Income {
+    Income {
+        name: name.into(),
+        amount_minor: amount,
+        frequency: frequency.into(),
+        next_pay_date: next,
+        is_active: true,
+        ..Income::default()
+    }
+}
+
+/// The next Friday on or after today, so the demo budget always projects forward.
+fn next_friday() -> i64 {
+    let today = jiff::ZonedDateTime::now().date();
+    let mut d = today;
+    while d.weekday() != jiff::civil::Weekday::Friday {
+        d = d.checked_add(jiff::Span::new().days(1)).unwrap();
+    }
+    d.at(17, 0, 0, 0).to_zoned_datetime(jiff::tz::TimeZone::UTC).unwrap().timestamp().as_millisecond()
+}
+
 fn savings(name: &str, institution: &str, purpose: &str, balance: i64, apy_bp: i32, goal: Option<i64>) -> SavingsAccount {
     SavingsAccount {
         name: name.into(),
@@ -96,6 +117,12 @@ fn main() {
         expense("Gym", "GYM", 29_99, "MONTHLY", Some(15)),
     ] {
         store.insert(&e).expect("expense");
+    }
+    for i in [
+        income("Example day job", 1_874_22, "BIWEEKLY", next_friday()),
+        income("Example weekend shifts", 240_00, "MONTHLY", next_friday()),
+    ] {
+        store.insert(&i).expect("income");
     }
     for s in [
         savings("Rainy Day", "Example Credit Union", "EMERGENCY", 6_250_00, 410, Some(15_000_00)),

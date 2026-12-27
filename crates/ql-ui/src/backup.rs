@@ -147,6 +147,7 @@ pub fn Backup() -> impl IntoView {
                     <table class="table">
                         <tr><td>"Debts"</td><td class="num">{p.debts}</td><td class="num">{money(p.totals.total_owed)}</td></tr>
                         <tr><td>"Recurring expenses"</td><td class="num">{p.expenses}</td><td class="num">{format!("{} a month", money(p.totals.monthly_expenses))}</td></tr>
+                        <tr><td>"Income"</td><td class="num">{p.incomes}</td><td></td></tr>
                         <tr><td>"Savings accounts"</td><td class="num">{p.savings}</td><td class="num">{money(p.totals.total_savings)}</td></tr>
                         <tr><td>"Holdings"</td><td class="num">{p.holdings}</td><td class="num">{money(p.totals.total_investments)}</td></tr>
                         <tr><td>"Metal purchases"</td><td class="num">{p.metal_lots}</td><td class="num">{money(p.totals.metals_value)}</td></tr>

@@ -6,6 +6,7 @@
 // Amounts in tests are written as dollars_cents, for example 1_000_00.
 #![allow(clippy::inconsistent_digit_grouping)]
 
+pub mod budget;
 pub mod categories;
 pub mod frequency;
 pub mod ledger;

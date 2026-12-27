@@ -104,6 +104,33 @@ impl Record for RecurringExpense {
     }
 }
 
+impl Record for Income {
+    fn check(&self) -> Result<(), String> {
+        Income::check(self)
+    }
+    const TABLE: &'static str = "incomes";
+    const COLUMNS: &'static [&'static str] = columns![
+        "id", "name", "amount_minor", "frequency", "next_pay_date", "is_active",
+        "ended_at", "notes", "sort_order", "created_at", "updated_at",
+    ];
+    fn id(&self) -> i64 { self.id }
+    fn set_id(&mut self, id: i64) { self.id = id }
+    fn values(&self) -> Vec<Value> {
+        vec![
+            int(self.id), text(&self.name), int(self.amount_minor), text(&self.frequency),
+            int(self.next_pay_date), flag(self.is_active), opt(self.ended_at), text(&self.notes),
+            int(self.sort_order.into()), int(self.created_at), int(self.updated_at),
+        ]
+    }
+    fn from_row(r: &Row<'_>) -> rusqlite::Result<Self> {
+        Ok(Income {
+            id: r.get(0)?, name: r.get(1)?, amount_minor: r.get(2)?, frequency: r.get(3)?,
+            next_pay_date: r.get(4)?, is_active: r.get(5)?, ended_at: r.get(6)?, notes: r.get(7)?,
+            sort_order: r.get(8)?, created_at: r.get(9)?, updated_at: r.get(10)?,
+        })
+    }
+}
+
 impl Record for BalanceChange {
     fn check(&self) -> Result<(), String> {
         BalanceChange::check(self)

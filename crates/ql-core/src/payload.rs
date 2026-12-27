@@ -38,6 +38,8 @@ pub struct BackupFile {
     pub metal_spot_prices: Vec<MetalSpotPrice>,
     #[serde(deserialize_with = "bounded::list")]
     pub holdings: Vec<Holding>,
+    #[serde(deserialize_with = "bounded::list")]
+    pub incomes: Vec<Income>,
     pub payoff: Option<Payoff>,
 }
 
@@ -50,6 +52,7 @@ impl BackupFile {
             + self.metal_lots.len()
             + self.metal_spot_prices.len()
             + self.holdings.len()
+            + self.incomes.len()
     }
 
     /// The old desktop converter stamps this, and its data is stale.
@@ -186,6 +189,58 @@ impl Default for RecurringExpense {
 }
 
 impl RecurringExpense {
+    pub fn amount(&self) -> Money {
+        Money::from_minor(self.amount_minor)
+    }
+
+    pub fn monthly_amount(&self) -> Money {
+        Frequency::from_stored(&self.frequency).monthly(self.amount())
+    }
+
+    pub fn annual_amount(&self) -> Money {
+        Frequency::from_stored(&self.frequency).annual(self.amount())
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Income {
+    pub id: i64,
+    pub name: String,
+    pub amount_minor: i64,
+    pub frequency: String,
+    /// Epoch milliseconds of the next payday. Every later payday is the
+    /// frequency's span after this one, so weekly and every-two-weeks pay
+    /// need no day-of-week guessing.
+    pub next_pay_date: i64,
+    #[serde(default = "yes")]
+    pub is_active: bool,
+    pub ended_at: Option<i64>,
+    pub notes: String,
+    pub sort_order: i32,
+    pub created_at: i64,
+    pub updated_at: i64,
+}
+
+impl Default for Income {
+    fn default() -> Self {
+        Income {
+            id: 0,
+            name: String::new(),
+            amount_minor: 0,
+            frequency: monthly(),
+            next_pay_date: 0,
+            is_active: true,
+            ended_at: None,
+            notes: String::new(),
+            sort_order: 0,
+            created_at: 0,
+            updated_at: 0,
+        }
+    }
+}
+
+impl Income {
     pub fn amount(&self) -> Money {
         Money::from_minor(self.amount_minor)
     }
@@ -542,6 +597,12 @@ impl RecurringExpense {
     }
 }
 
+impl Income {
+    pub fn check(&self) -> Result<(), String> {
+        amounts(&format!("The income {:?}", self.name), &[Some(self.amount_minor)])
+    }
+}
+
 impl BalanceChange {
     pub fn check(&self) -> Result<(), String> {
         amounts("A balance change", &[self.previous_minor, Some(self.new_minor), Some(self.delta_minor)])
@@ -595,6 +656,7 @@ impl BackupFile {
             self.metal_lots.len(),
             self.metal_spot_prices.len(),
             self.holdings.len(),
+            self.incomes.len(),
         ];
         if lists.iter().any(|n| *n > MAX_RECORDS_PER_LIST) {
             return Err(format!("A list has more than {MAX_RECORDS_PER_LIST} records."));
@@ -605,7 +667,8 @@ impl BackupFile {
         self.savings_accounts.iter().try_for_each(SavingsAccount::check)?;
         self.metal_lots.iter().try_for_each(MetalLot::check)?;
         self.metal_spot_prices.iter().try_for_each(MetalSpotPrice::check)?;
-        self.holdings.iter().try_for_each(Holding::check)
+        self.holdings.iter().try_for_each(Holding::check)?;
+        self.incomes.iter().try_for_each(Income::check)
     }
 }
 

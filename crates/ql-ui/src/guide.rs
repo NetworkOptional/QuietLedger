@@ -39,6 +39,7 @@ const SCREENS: &[&str] = &[
     "Debts: each card, loan or mortgage with its balance, APR, minimum payment and scheduled payment. Mark a debt paid off and closed when it is done.",
     "Payoff plan: pays the smallest balance first. Interest is added each month before the payment. Add an extra monthly amount and click Recalculate to see the new debt free date. With rolling over, a cleared debt's payment moves to the next one.",
     "Recurring expenses: bills grouped into Always needed and Can go away, with blocks for housing, utilities, auto, insurance and health, services, subscriptions, credit cards and loans. Each block shows a monthly total.",
+    "Budget: what each paycheck has to cover before the next one. Add income with its amount, how often it is paid and the next payday. The view lines up every bill due before each following payday and shows what is safely left over. That leftover is money that can go toward debt without touching a bill, and one button sends it to the payoff plan as the extra payment. Monthly bills use their exact due day. Bills paid weekly, every two weeks, twice a month, quarterly or yearly are spaced evenly from the first of the month, so their dates in the plan are estimates.",
     "Savings: each account with its institution, purpose, APY and goal.",
     "Emergency fund: how many months your savings cover your debt payments and bills, with targets for 1, 3 and 6 months.",
     "Investments: positions imported from Fidelity.",
@@ -53,7 +54,8 @@ const BACKUPS: &[&str] = &[
 ];
 
 const PRIVACY: &[&str] = &[
-    "QuietLedger connects to nothing unless you turn on online prices. It asks the first time you click Refresh prices, and you can change it in Settings.",
+    "QuietLedger connects to nothing unless you turn on online prices or the update check. Each one asks first and each can be turned off in Settings.",
+    "The update check is off until you turn it on in Settings under App updates. On, it asks GitHub for the public release listing and tells you when a newer release exists. It never downloads anything, never installs anything and sends nothing about you.",
     "With online prices on, it fetches delayed prices from api.gold-api.com for metals and query1.finance.yahoo.com for stocks and funds. Only the metal or ticker symbol is sent.",
     "The ledger stays encrypted in the data folder shown in Settings. Back it up yourself. Nothing is copied anywhere else.",
 ];
