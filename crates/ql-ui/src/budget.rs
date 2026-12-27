@@ -59,7 +59,7 @@ pub fn Budget() -> impl IntoView {
             }
             view! {
                 <div class="card">
-                    <table>
+                    <table class="table">
                         <thead><tr><th>"Name"</th><th class="num">"Amount"</th><th class="num">"Per month"</th><th>"Next payday"</th><th></th></tr></thead>
                         <tbody>
                             {rows.into_iter().map(|i| {
@@ -132,7 +132,7 @@ pub fn Budget() -> impl IntoView {
                                 view! { <p class="muted small">"Nothing due before the next payday."</p> }.into_any()
                             } else {
                                 view! {
-                                    <table class="small">
+                                    <table class="table small">
                                         <tbody>
                                             {p.due.into_iter().map(|item| view! {
                                                 <tr>
