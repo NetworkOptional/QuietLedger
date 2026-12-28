@@ -146,8 +146,17 @@ fn is_newer(tags: &[String], current: &str) -> bool {
     }
     match tags.iter().position(|t| t == current) {
         Some(idx) => idx > 0,
-        // A released version too old for the first page of the listing is outdated.
-        None => true,
+        // Not on the page means either ahead of the newest published release, an
+        // unreleased build, or too old to be listed any more. Semver separates them
+        // inside the one version line: anything ahead of the newest published release
+        // is not an update. The renumbered 1.x line never reaches this branch while
+        // those releases are on the page, which they are for the foreseeable future;
+        // the tradeoff for a version line that one day falls off the page is accepted
+        // because the alternative false-positive hits every unreleased build today.
+        None => match (semver::Version::parse(current), semver::Version::parse(&tags[0])) {
+            (Ok(c), Ok(l)) => c < l,
+            _ => true,
+        },
     }
 }
 
@@ -218,6 +227,9 @@ mod tests {
         assert!(!super::is_newer(&tags, "0.5.0-dev.202612271200"));
         // a released version missing from the page is outdated
         assert!(super::is_newer(&tags, "0.1.0"));
+        // an unreleased build ahead of the newest published release is not an update.
+        // this is the exact case the 0.4.1 end-to-end test caught failing
+        assert!(!super::is_newer(&tags, "0.4.1"));
         // empty listing never crashes and never notifies for the current tag
         assert!(!super::is_newer(&[], "0.4.0"));
     }
@@ -227,9 +239,9 @@ mod tests {
         // the 0.3.0-era cache had no newer flag; default false must win
         let f = super::UpdateFile { latest: Some("0.3.0".into()), ..Default::default() };
         assert!(!f.newer);
-        // this binary is version 0.4.0, so a cached verdict naming 0.4.0 must be
-        // suppressed: you cannot be told to update to the version you already run
-        let f = super::UpdateFile { latest: Some("0.4.0".into()), newer: true, ..Default::default() };
+        // a cached verdict naming the running version must be suppressed:
+        // you cannot be told to update to the version you already run
+        let f = super::UpdateFile { latest: Some(env!("CARGO_PKG_VERSION").into()), newer: true, ..Default::default() };
         assert!(!super::state_from(&f).newer);
         // a cached verdict naming a different release still shows
         let f = super::UpdateFile { latest: Some("0.3.0".into()), newer: true, ..Default::default() };
