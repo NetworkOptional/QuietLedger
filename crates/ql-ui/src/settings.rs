@@ -54,7 +54,6 @@ pub fn Settings() -> impl IntoView {
             to_keep.set(Some(list));
         }
     };
-    let update_state = RwSignal::new(None::<api::UpdateState>);
     let update_consent = RwSignal::new(None::<Option<bool>>);
     let update_interval = RwSignal::new(0u32);
     let update_checking = RwSignal::new(false);
@@ -65,7 +64,7 @@ pub fn Settings() -> impl IntoView {
     });
     spawn_local(async move {
         if let Ok(u) = api::get_update_state().await {
-            update_state.set(Some(u));
+            ctx.update.set(Some(u));
         }
         if let Ok(c) = api::get_update_consent().await {
             update_consent.set(Some(c));
@@ -319,7 +318,7 @@ pub fn Settings() -> impl IntoView {
                                 update_checking.set(true);
                                 spawn_local(async move {
                                     match api::check_updates_now().await {
-                                        Ok(u) => update_state.set(Some(u)),
+                                        Ok(u) => ctx.update.set(Some(u)),
                                         Err(e) => ctx.error.set(Some(e)),
                                     }
                                     update_checking.set(false);
@@ -327,7 +326,7 @@ pub fn Settings() -> impl IntoView {
                             }>
                             {move || if update_checking.get() { "Checking" } else { "Check now" }}</button>
                     </div>
-                    {move || update_state.get().map(|u| view! {
+                    {move || ctx.update.get().map(|u| view! {
                         <p class="muted small">
                             {match (u.newer, u.latest.clone(), u.url.clone(), u.error.clone()) {
                                 (true, Some(latest), Some(url), _) => format!("Version {latest} is available. Get it from the releases page and verify it the usual way: {url}"),

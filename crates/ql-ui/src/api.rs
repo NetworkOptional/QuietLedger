@@ -143,6 +143,7 @@ pub struct TotpSetup {
 
 pub async fn app_info() -> Result<AppInfo, String> { invoke("app_info", NoArgs {}).await }
 pub async fn open_source_page() -> Result<(), String> { invoke("open_source_page", NoArgs {}).await }
+pub async fn open_latest_release() -> Result<(), String> { invoke("open_latest_release", NoArgs {}).await }
 pub async fn open_website() -> Result<(), String> { invoke("open_website", NoArgs {}).await }
 pub async fn auth_status() -> Result<AuthStatus, String> { invoke("auth_status", NoArgs {}).await }
 pub async fn create_ledger(passphrase: String, confirm: String) -> Result<(), String> {

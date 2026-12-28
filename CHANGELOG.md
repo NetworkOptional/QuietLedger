@@ -4,6 +4,15 @@ QuietLedger follows semantic versioning. Versions below 1.0.0 are pre-release bu
 
 ## Unreleased
 
+## 0.4.1
+
+Patch release fixing what the first days of the update check in the wild exposed.
+
+- The update check no longer claims an older release is available after you upgrade past what its cache remembers. The verdict is decided once per check from the release listing positions and stored, and a cached verdict never fires for the version you already run
+- The sidebar update badge refreshes as soon as a check finishes instead of only after a restart
+- The sidebar update badge now opens the release page in the browser instead of jumping to Settings. Downloading, verifying the checksums and installing stay manual as always
+- The next payday field in the income editor is a real calendar picker instead of typed text
+
 ## 0.4.0
 
 The budget release.

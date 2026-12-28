@@ -94,6 +94,7 @@ fn main() {
             commands::recovery_regenerate,
             commands::change_passphrase,
             commands::copy_recovery_codes,
+            commands::open_latest_release,
             commands::open_source_page,
             commands::open_website,
             commands::save_recovery_codes,

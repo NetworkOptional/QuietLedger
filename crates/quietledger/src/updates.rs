@@ -38,6 +38,8 @@ pub struct UpdateFile {
     pub url: Option<String>,
     #[serde(default)]
     pub error: Option<String>,
+    #[serde(default)]
+    pub newer: bool,
 }
 
 pub fn now_ts() -> i64 {
@@ -68,7 +70,7 @@ pub fn save(dir: &Path, f: &UpdateFile) -> Result<(), String> {
 pub fn state_from(f: &UpdateFile) -> UpdateState {
     let current = env!("CARGO_PKG_VERSION").to_string();
     UpdateState {
-        newer: f.latest.as_ref().map(|l| *l != current).unwrap_or(false),
+        newer: f.newer && f.latest.as_ref().map(|l| *l != current).unwrap_or(false),
         current,
         latest: f.latest.clone(),
         url: f.url.clone(),
@@ -119,15 +121,34 @@ pub fn check_now() -> Result<(String, String, bool), String> {
     let body = reply.body_mut().read_to_string().map_err(|e| e.to_string())?;
     let releases: Vec<Release> = serde_json::from_str(&body)
         .map_err(|_| "GitHub returned an unexpected answer".to_string())?;
-    // The listing comes back newest published first, so the first usable entry wins.
-    let release = releases
+    // The listing comes back newest published first. The newest entry is what users
+    // should run, and positions in it are the definition of what is newer: a release
+    // deeper in the listing is older than the ones before it. This position comparison
+    // is what bare inequality cannot express: after an upgrade the running version is
+    // ahead of a stale cached answer, and that is not an update.
+    let usable: Vec<Release> = releases
         .into_iter()
-        .filter(|r| !r.draft)
-        .find(|r| parse_tag(&r.tag_name).is_some())
-        .ok_or_else(|| "no published releases found".to_string())?;
-    let current = env!("CARGO_PKG_VERSION");
-    let differs = release.tag_name.trim_start_matches('v') != current;
-    Ok((release.tag_name.trim_start_matches('v').to_string(), release.html_url, differs))
+        .filter(|r| !r.draft && parse_tag(&r.tag_name).is_some())
+        .collect();
+    let release = usable.first().ok_or_else(|| "no published releases found".to_string())?;
+    let tags: Vec<String> = usable.iter().map(|r| r.tag_name.trim_start_matches('v').to_string()).collect();
+    let newer = is_newer(&tags, env!("CARGO_PKG_VERSION"));
+    Ok((release.tag_name.trim_start_matches('v').to_string(), release.html_url.clone(), newer))
+}
+
+/// Decides whether the newest published release is newer than the running version.
+/// `tags` is the release listing newest published first, so positions are the ordering:
+/// anything after the first entry is older than it. Inequality alone cannot say that,
+/// which is how a stale cache claimed an older release was an update after an upgrade.
+fn is_newer(tags: &[String], current: &str) -> bool {
+    if tags.is_empty() || tags.first().map(|t| t.as_str()) == Some(current) || current.contains("-dev") {
+        return false;
+    }
+    match tags.iter().position(|t| t == current) {
+        Some(idx) => idx > 0,
+        // A released version too old for the first page of the listing is outdated.
+        None => true,
+    }
 }
 
 /// Records one check result into update.json, reloading first so a manual check
@@ -136,10 +157,11 @@ pub fn record(dir: &Path, result: Result<(String, String, bool), String>) {
     let mut f = load(dir);
     f.checked_at = now_ts();
     match result {
-        Ok((latest, url, _)) => {
+        Ok((latest, url, newer)) => {
             f.latest = Some(latest);
             f.url = Some(url);
             f.error = None;
+            f.newer = newer;
         }
         Err(e) => {
             f.error = Some(e);
@@ -181,6 +203,37 @@ mod tests {
         assert!(!latest.is_empty());
         assert!(url.starts_with("https://github.com/NetworkOptional/QuietLedger/releases"));
         println!("latest: {latest} at {url}");
+    }
+
+    #[test]
+    fn newer_logic() {
+        let tags = vec!["0.4.0".to_string(), "0.3.0".to_string(), "1.2.2".to_string(), "1.2.1".to_string()];
+        // running the newest: no update
+        assert!(!super::is_newer(&tags, "0.4.0"));
+        // running an older release: update exists
+        assert!(super::is_newer(&tags, "0.3.0"));
+        // the renumbered 1.x line: update exists even though semver says 1.2.2 is bigger
+        assert!(super::is_newer(&tags, "1.2.2"));
+        // a dev build never notifies
+        assert!(!super::is_newer(&tags, "0.5.0-dev.202612271200"));
+        // a released version missing from the page is outdated
+        assert!(super::is_newer(&tags, "0.1.0"));
+        // empty listing never crashes and never notifies for the current tag
+        assert!(!super::is_newer(&[], "0.4.0"));
+    }
+
+    #[test]
+    fn stale_cache_after_upgrade_is_not_an_update() {
+        // the 0.3.0-era cache had no newer flag; default false must win
+        let f = super::UpdateFile { latest: Some("0.3.0".into()), ..Default::default() };
+        assert!(!f.newer);
+        // this binary is version 0.4.0, so a cached verdict naming 0.4.0 must be
+        // suppressed: you cannot be told to update to the version you already run
+        let f = super::UpdateFile { latest: Some("0.4.0".into()), newer: true, ..Default::default() };
+        assert!(!super::state_from(&f).newer);
+        // a cached verdict naming a different release still shows
+        let f = super::UpdateFile { latest: Some("0.3.0".into()), newer: true, ..Default::default() };
+        assert!(super::state_from(&f).newer);
     }
 
     #[test]

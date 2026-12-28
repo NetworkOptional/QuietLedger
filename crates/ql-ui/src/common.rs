@@ -26,6 +26,17 @@ pub fn Field(label: &'static str, value: RwSignal<String>, #[prop(optional)] pla
 }
 
 #[component]
+pub fn DateField(label: &'static str, value: RwSignal<String>) -> impl IntoView {
+    view! {
+        <label class="form-row">
+            <span>{label}</span>
+            <input class="input" type="date"
+                prop:value=move || value.get() on:input=move |ev| value.set(event_target_value(&ev)) />
+        </label>
+    }
+}
+
+#[component]
 pub fn Check(label: &'static str, value: RwSignal<bool>) -> impl IntoView {
     view! {
         <label class="form-row check">

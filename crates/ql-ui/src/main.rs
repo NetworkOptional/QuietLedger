@@ -82,6 +82,7 @@ pub(crate) struct Ctx {
     pub error: RwSignal<Option<String>>,
     pub notice: RwSignal<Option<String>>,
     pub auth: RwSignal<AuthStatus>,
+    pub update: RwSignal<Option<api::UpdateState>>,
 }
 
 impl Ctx {
@@ -136,11 +137,11 @@ fn App() -> impl IntoView {
         error: RwSignal::new(None),
         notice: RwSignal::new(None),
         auth: RwSignal::new(AuthStatus::default()),
+        update: RwSignal::new(None),
     };
     provide_context(ctx);
     let loaded = RwSignal::new(false);
     let info = RwSignal::new(AppInfo::default());
-    let update_state = RwSignal::new(None::<api::UpdateState>);
     spawn_local(async move {
         if let Ok(a) = api::auth_status().await {
             ctx.auth.set(a);
@@ -156,7 +157,7 @@ fn App() -> impl IntoView {
             info.set(i);
         }
         if let Ok(u) = api::get_update_state().await {
-            update_state.set(Some(u));
+            ctx.update.set(Some(u));
         }
         loaded.set(true);
     });
@@ -209,9 +210,9 @@ fn App() -> impl IntoView {
                             </button>
                             <ThemeSwitcher theme=theme />
                             <div class="version">{move || format!("Version {}", info.get().version)}</div>
-                            {move || update_state.get().and_then(|u| if u.newer { u.latest } else { None }).map(|latest| view! {
-                                <button class="btn small update-badge" title="A newer release exists. Open Settings, App updates for details."
-                                    on:click=move |_| panel.set(Panel::Settings)>
+                            {move || ctx.update.get().and_then(|u| if u.newer { u.latest } else { None }).map(|latest| view! {
+                                <button class="btn small update-badge" title="A newer release exists. Open its release page in the browser."
+                                    on:click=move |_| ctx.run("Opening the browser", api::open_latest_release(), |_| ())>
                                     {format!("Update {latest} available")}
                                 </button>
                             })}

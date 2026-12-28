@@ -209,7 +209,7 @@ fn IncomeEditor(income: Income, on_close: Callback<()>) -> impl IntoView {
                 <Field label="Name" value=name />
                 <Field label="Amount" value=amount placeholder="0.00" />
                 <Choice label="Paid" value=frequency options=frequency_options() />
-                <Field label="Next payday" value=payday placeholder="2026-01-02" />
+                <DateField label="Next payday" value=payday />
                 <Field label="Notes" value=notes />
                 <Check label="Still active" value=active />
                 {move || error.get().map(|e| view! { <p class="error">{e}</p> })}

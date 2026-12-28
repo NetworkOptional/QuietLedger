@@ -1177,6 +1177,19 @@ pub fn open_source_page(app: AppHandle) -> CmdResult<()> {
     app.opener().open_url(SOURCE_URL, None::<&str>).map_err(err)
 }
 
+/// Opens the release page of the newest known release in the default browser. The
+/// address comes from the update check cache and must point at the project's own
+/// GitHub releases, so the screen cannot ask for any other.
+#[tauri::command]
+pub fn open_latest_release(app: AppHandle, state: State<'_, AppState>) -> CmdResult<()> {
+    use tauri_plugin_opener::OpenerExt;
+    let url = crate::updates::load(&state.dir).url.ok_or("No release page is known yet.")?;
+    if !url.starts_with("https://github.com/NetworkOptional/QuietLedger/releases/") {
+        return Err("The cached release page is not the QuietLedger releases page.".into());
+    }
+    app.opener().open_url(url, None::<&str>).map_err(err)
+}
+
 /// Opens the QuietLedger website in the default browser. The address is fixed, so the
 /// screen cannot ask for any other.
 #[tauri::command]
