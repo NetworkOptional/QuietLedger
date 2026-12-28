@@ -12,6 +12,7 @@ The budget release.
 - Income is part of backups: export, restore and the restore preview all carry it
 - The user guide documents the Budget screen and now describes the update check accurately
 - The demo backup has invented income entries, so the Budget screen works out of the box with demo data
+- field-offset is 0.3.8 after the earlier version was yanked, and the zbus D-Bus advisory is documented in deny.toml: local-only, no data exposure, blocked on Tauri plugins until they move to zbus 6
 
 ## 0.3.0
 
