@@ -92,39 +92,45 @@ Every name and number below is made up demo data.
 
 ![Recurring expenses](docs/screenshots/04-recurring-expenses.png)
 
+**Budget:** what each paycheck has to cover before the next one, and what is safely left over.
+
+![Budget](docs/screenshots/05-budget.png)
+
 **Savings:** accounts with goals and interest rates.
 
-![Savings](docs/screenshots/05-savings.png)
+![Savings](docs/screenshots/06-savings.png)
 
 **Emergency fund:** how many months your savings would cover.
 
-![Emergency fund](docs/screenshots/06-emergency-fund.png)
+![Emergency fund](docs/screenshots/07-emergency-fund.png)
 
 **Investments:** holdings from a Fidelity positions CSV, with optional delayed prices.
 
-![Investments](docs/screenshots/07-investments.png)
+![Investments](docs/screenshots/08-investments.png)
 
 **Precious metals:** purchases, spot prices and market value.
 
-![Precious metals](docs/screenshots/08-precious-metals.png)
+![Precious metals](docs/screenshots/09-precious-metals.png)
 
 **Import:** see what a backup holds before anything changes.
 
-![Import](docs/screenshots/09-import.png)
+![Import](docs/screenshots/10-import.png)
 
 **Settings:** security keys, authenticator app, passphrase and online prices.
 
-![Settings](docs/screenshots/10-settings.png)
+![Settings](docs/screenshots/11-settings.png)
 
 **User guide:** how each screen works and how to keep your data safe.
 
-![User guide](docs/screenshots/13-user-guide.png)
+![User guide](docs/screenshots/15-user-guide.png)
 
 **Dark mode:** system, light or dark.
 
-![Dark overview](docs/screenshots/11-overview-dark.png)
+![Dark overview](docs/screenshots/12-overview-dark.png)
 
-![Dark recurring expenses](docs/screenshots/12-recurring-expenses-dark.png)
+![Dark recurring expenses](docs/screenshots/13-recurring-expenses-dark.png)
+
+![Dark budget](docs/screenshots/14-budget-dark.png)
 
 ## Try it with demo data
 
